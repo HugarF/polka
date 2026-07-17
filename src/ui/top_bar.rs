@@ -2,6 +2,7 @@ use eframe::egui::{self, Align, Layout, RichText};
 
 use crate::model::MediaKind;
 use crate::ui::theme::Palette;
+use crate::ui::widgets::{self, BtnKind};
 
 pub struct TopBarAction {
     pub add: bool,
@@ -18,56 +19,49 @@ pub fn show(
         open_settings: false,
     };
 
+    // Slight vertical breathing room inside panel
+    ui.add_space(4.0);
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Polka").strong().color(Palette::TEXT));
-        ui.add_space(16.0);
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new("Polka")
+                .size(15.0)
+                .strong()
+                .color(Palette::text())
+                .extra_letter_spacing(0.6),
+        );
 
-        tab_button(ui, active_tab, MediaKind::Movie);
-        tab_button(ui, active_tab, MediaKind::Game);
+        ui.add_space(20.0);
 
-        ui.add_space(12.0);
+        if widgets::nav_tab(ui, MediaKind::Movie.label(), *active_tab == MediaKind::Movie)
+            .clicked()
+        {
+            *active_tab = MediaKind::Movie;
+        }
+        ui.add_space(4.0);
+        if widgets::nav_tab(ui, MediaKind::Game.label(), *active_tab == MediaKind::Game).clicked()
+        {
+            *active_tab = MediaKind::Game;
+        }
 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui
-                .add(egui::Button::new(RichText::new("⚙").color(Palette::MUTED)).frame(false))
-                .on_hover_text("Настройки")
-                .clicked()
-            {
+            ui.add_space(4.0);
+            if widgets::icon_btn(ui, "⚙").on_hover_text("Настройки").clicked() {
                 action.open_settings = true;
             }
-            if ui
-                .add(
-                    egui::Button::new(RichText::new("+").strong().color(Palette::ACCENT))
-                        .frame(false),
-                )
-                .on_hover_text("Добавить")
+            ui.add_space(2.0);
+            if widgets::text_btn(ui, "＋  Добавить", BtnKind::Accent)
+                .on_hover_text("Новая запись (Ctrl+N)")
                 .clicked()
             {
                 action.add = true;
             }
-
-            ui.add(
-                egui::TextEdit::singleline(search)
-                    .hint_text("Поиск…")
-                    .desired_width(200.0),
-            );
+            ui.add_space(8.0);
+            widgets::search_field(ui, search, 220.0);
         });
     });
+    ui.add_space(4.0);
+    widgets::hairline(ui);
 
     action
-}
-
-fn tab_button(ui: &mut egui::Ui, active: &mut MediaKind, kind: MediaKind) {
-    let selected = *active == kind;
-    let text = if selected {
-        RichText::new(kind.label()).strong().color(Palette::ACCENT)
-    } else {
-        RichText::new(kind.label()).color(Palette::MUTED)
-    };
-    if ui
-        .add(egui::Button::new(text).frame(false))
-        .clicked()
-    {
-        *active = kind;
-    }
 }

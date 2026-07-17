@@ -5,6 +5,7 @@ use crate::model::{Entry, Library, MediaKind};
 use crate::storage::Paths;
 use crate::ui::card;
 use crate::ui::theme::Palette;
+use crate::ui::widgets::{self, BtnKind};
 use crate::ui::{FilterState, SortBy};
 
 pub enum GalleryAction {
@@ -35,28 +36,34 @@ pub fn show(
 
     if count == 0 && search.trim().is_empty() && filters_are_default(filters) {
         ui.vertical_centered(|ui| {
-            ui.add_space(80.0);
-            ui.label(RichText::new("Пока пусто").color(Palette::MUTED).size(16.0));
+            ui.add_space(100.0);
             ui.label(
-                RichText::new("Нажмите + или карточку «Добавить»")
-                    .color(Palette::MUTED)
-                    .small(),
+                RichText::new("Полка пуста")
+                    .size(15.0)
+                    .color(Palette::muted())
+                    .extra_letter_spacing(0.4),
             );
-            ui.add_space(16.0);
-            if ui.button("Добавить").clicked() {
+            ui.add_space(6.0);
+            ui.label(
+                RichText::new("Добавь первую запись — и коллекция оживёт")
+                    .size(12.5)
+                    .color(Palette::muted_dim()),
+            );
+            ui.add_space(20.0);
+            if widgets::text_btn(ui, "＋  Добавить", BtnKind::Accent).clicked() {
                 action = Some(GalleryAction::Add);
             }
         });
-        // still show add card path via empty - return early after
         return action;
     }
 
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            ui.add_space(4.0);
             let avail = ui.available_width();
             let card_w = card::preferred_size().x;
-            let gap = 12.0;
+            let gap = 16.0;
             let cols = ((avail + gap) / (card_w + gap)).floor().max(1.0) as usize;
 
             // Include add card as first cell
@@ -87,11 +94,11 @@ pub fn show(
             }
 
             if count == 0 {
-                ui.add_space(20.0);
+                ui.add_space(24.0);
                 ui.label(
                     RichText::new("Ничего не найдено")
-                        .color(Palette::MUTED)
-                        .small(),
+                        .color(Palette::muted_dim())
+                        .size(12.5),
                 );
             }
         });

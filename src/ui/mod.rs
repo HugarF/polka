@@ -5,6 +5,7 @@ pub mod filter_panel;
 pub mod gallery;
 pub mod theme;
 pub mod top_bar;
+pub mod widgets;
 
 use crate::model::Status;
 

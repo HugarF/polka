@@ -11,12 +11,10 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 BIN="$ROOT/target/release/polka"
 
 if [[ ! -x "$BIN" ]]; then
-  echo "Собираю release…"
   cargo build --release --manifest-path "$ROOT/Cargo.toml"
 fi
 
 if command -v steam-run >/dev/null 2>&1; then
-  echo "NixOS: запуск через steam-run…"
   exec steam-run "$BIN" "$@"
 fi
 

@@ -36,7 +36,6 @@ pub struct PolkaApp {
 
 impl PolkaApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        theme::apply(&cc.egui_ctx);
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
         let paths = Paths::resolve().unwrap_or_else(|e| {
@@ -62,6 +61,7 @@ impl PolkaApp {
             ui_flags.error(e);
             Settings::default()
         });
+        theme::apply(&cc.egui_ctx, settings.color_theme);
 
         Self {
             paths,
@@ -422,6 +422,9 @@ impl eframe::App for PolkaApp {
         }
 
         let api_kind = self.detail_kind();
+        // Live theme (no restart)
+        theme::apply(ctx, self.settings.color_theme);
+
         let dialog_result = dialogs::show_all(
             ctx,
             &mut self.ui_flags,
@@ -440,71 +443,106 @@ impl eframe::App for PolkaApp {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        egui::Panel::top("top").show(ui, |ui| {
-            let act = top_bar::show(ui, &mut self.active_tab, &mut self.search);
-            if act.add {
-                self.add_entry();
-            }
-            if act.open_settings {
-                self.ui_flags.show_settings = true;
-            }
-        });
+        let panel_frame = egui::Frame::new()
+            .fill(theme::Palette::bg())
+            .inner_margin(egui::Margin::symmetric(14, 6));
 
-        egui::Panel::bottom("status").show(ui, |ui| {
-            ui.horizontal(|ui| {
-                let n = self.library.count_of(self.active_tab);
-                let dirty = if self.dirty { " • не сохранено" } else { "" };
-                let save = if self.last_save_ok {
-                    self.status_msg.as_str()
-                } else {
-                    "ошибка сохранения"
-                };
-                ui.label(
-                    egui::RichText::new(format!("{n} записей{dirty} · {save}"))
-                        .small()
-                        .color(theme::Palette::MUTED),
-                );
+        egui::Panel::top("top")
+            .frame(panel_frame)
+            .show_separator_line(false)
+            .show(ui, |ui| {
+                let act = top_bar::show(ui, &mut self.active_tab, &mut self.search);
+                if act.add {
+                    self.add_entry();
+                }
+                if act.open_settings {
+                    self.ui_flags.show_settings = true;
+                }
             });
-        });
+
+        egui::Panel::bottom("status")
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::Palette::bg())
+                    .inner_margin(egui::Margin::symmetric(16, 6)),
+            )
+            .show_separator_line(false)
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    let n = self.library.count_of(self.active_tab);
+                    let dirty = if self.dirty { "  ·  не сохранено" } else { "" };
+                    let save = if self.last_save_ok {
+                        self.status_msg.as_str()
+                    } else {
+                        "ошибка сохранения"
+                    };
+                    ui.label(
+                        egui::RichText::new(format!("{n} записей{dirty}  ·  {save}"))
+                            .size(11.5)
+                            .color(theme::Palette::muted_dim()),
+                    );
+                });
+            });
 
         match self.screen.clone() {
             Screen::Gallery => {
                 egui::Panel::left("filters")
-                    .default_size(200.0)
+                    .default_size(208.0)
                     .resizable(true)
-                    .size_range(160.0..=280.0)
+                    .size_range(170.0..=280.0)
+                    .frame(
+                        egui::Frame::new()
+                            .fill(theme::Palette::bg())
+                            .inner_margin(egui::Margin {
+                                left: 12,
+                                right: 10,
+                                top: 4,
+                                bottom: 8,
+                            }),
+                    )
+                    .show_separator_line(false)
                     .show(ui, |ui| {
-                        ui.add_space(4.0);
                         filter_panel::show(ui, &mut self.filters);
                     });
 
-                egui::CentralPanel::default().show(ui, |ui| {
-                    ui.add_space(4.0);
-                    if let Some(a) = gallery::show(
-                        ui,
-                        &self.library,
-                        &self.paths,
-                        self.active_tab,
-                        &self.search,
-                        &self.filters,
-                        self.settings.ignore_zero_scores,
-                    ) {
-                        self.handle_gallery(a);
-                    }
-                });
+                egui::CentralPanel::default()
+                    .frame(
+                        egui::Frame::new()
+                            .fill(theme::Palette::bg())
+                            .inner_margin(egui::Margin::symmetric(12, 8)),
+                    )
+                    .show(ui, |ui| {
+                        if let Some(a) = gallery::show(
+                            ui,
+                            &self.library,
+                            &self.paths,
+                            self.active_tab,
+                            &self.search,
+                            &self.filters,
+                            self.settings.ignore_zero_scores,
+                        ) {
+                            self.handle_gallery(a);
+                        }
+                    });
             }
             Screen::Detail { id } => {
-                egui::CentralPanel::default().show(ui, |ui| {
-                    let ignore = self.settings.ignore_zero_scores;
-                    if let Some(idx) = self.library.entries.iter().position(|e| e.id == id) {
-                        let entry = &mut self.library.entries[idx];
-                        if let Some(a) = detail::show(ui, entry, &self.paths, ignore) {
-                            self.pending_detail = Some((id, a));
+                egui::CentralPanel::default()
+                    .frame(
+                        egui::Frame::new()
+                            .fill(theme::Palette::bg())
+                            .inner_margin(egui::Margin::symmetric(18, 12)),
+                    )
+                    .show(ui, |ui| {
+                        let ignore = self.settings.ignore_zero_scores;
+                        if let Some(idx) = self.library.entries.iter().position(|e| e.id == id) {
+                            let entry = &mut self.library.entries[idx];
+                            if let Some(a) = detail::show(ui, entry, &self.paths, ignore) {
+                                self.pending_detail = Some((id, a));
+                            }
+                        } else {
+                            self.screen = Screen::Gallery;
                         }
-                    } else {
-                        self.screen = Screen::Gallery;
-                    }
-                });
+                    });
                 if let Some((id, a)) = self.pending_detail.take() {
                     self.handle_detail(id, a);
                 }

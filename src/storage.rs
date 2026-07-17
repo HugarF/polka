@@ -22,22 +22,6 @@ impl Paths {
         let proj = ProjectDirs::from("app", "Polka", "polka")
             .ok_or_else(|| "Не удалось определить каталог данных".to_string())?;
         let data_dir = proj.data_dir().to_path_buf();
-
-        // One-time move from old app id (media-rater → polka)
-        if !data_dir.exists() {
-            if let Some(old) = ProjectDirs::from("app", "MediaRater", "media-rater") {
-                let old_dir = old.data_dir();
-                if old_dir.exists() {
-                    if let Some(parent) = data_dir.parent() {
-                        let _ = fs::create_dir_all(parent);
-                    }
-                    if fs::rename(old_dir, &data_dir).is_err() {
-                        // rename across devices may fail — leave old, use new empty
-                    }
-                }
-            }
-        }
-
         Ok(Self {
             library: data_dir.join("library.json"),
             settings: data_dir.join("settings.json"),
