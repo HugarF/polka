@@ -2190,24 +2190,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "media-rater"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "directories",
- "eframe",
- "egui",
- "egui_extras",
- "image",
- "open",
- "rfd",
- "serde",
- "serde_json",
- "ureq",
- "uuid",
-]
-
-[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3021,6 +3003,24 @@ dependencies = [
  "fdeflate",
  "flate2",
  "miniz_oxide",
+]
+
+[[package]]
+name = "polka"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "directories",
+ "eframe",
+ "egui",
+ "egui_extras",
+ "image",
+ "open",
+ "rfd",
+ "serde",
+ "serde_json",
+ "ureq",
+ "uuid",
 ]
 
 [[package]]

@@ -35,7 +35,7 @@ pub fn get(proxy: &str, url: &str) -> Result<ureq::Response, String> {
         .set("Accept", "application/json")
         .set(
             "User-Agent",
-            "media-rater/0.1 (personal; +https://localhost)",
+            "polka/0.1 (desktop; personal library)",
         )
         .call()
         .map_err(|e| e.to_string())
@@ -47,7 +47,7 @@ pub fn get_bytes(proxy: &str, url: &str) -> Result<ureq::Response, String> {
         .get(url)
         .set(
             "User-Agent",
-            "media-rater/0.1 (personal; +https://localhost)",
+            "polka/0.1 (desktop; personal library)",
         )
         .call()
         .map_err(|e| e.to_string())

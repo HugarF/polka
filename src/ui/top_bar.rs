@@ -19,7 +19,7 @@ pub fn show(
     };
 
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Media Rater").strong().color(Palette::TEXT));
+        ui.label(RichText::new("Polka").strong().color(Palette::TEXT));
         ui.add_space(16.0);
 
         tab_button(ui, active_tab, MediaKind::Movie);

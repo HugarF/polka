@@ -17,7 +17,7 @@ use crate::ui::{FilterState, Screen, UiFlags};
 
 type ApiSearchRx = Receiver<Result<Vec<SearchHit>, String>>;
 
-pub struct MediaRaterApp {
+pub struct PolkaApp {
     paths: Paths,
     library: Library,
     settings: Settings,
@@ -34,7 +34,7 @@ pub struct MediaRaterApp {
     api_search_rx: Option<ApiSearchRx>,
 }
 
-impl MediaRaterApp {
+impl PolkaApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         theme::apply(&cc.egui_ctx);
         egui_extras::install_image_loaders(&cc.egui_ctx);
@@ -43,7 +43,7 @@ impl MediaRaterApp {
             eprintln!("{e}");
             let data_dir = std::env::current_dir()
                 .unwrap_or_else(|_| std::path::PathBuf::from("."))
-                .join("media-rater-data");
+                .join("polka-data");
             Paths {
                 library: data_dir.join("library.json"),
                 settings: data_dir.join("settings.json"),
@@ -407,7 +407,7 @@ impl MediaRaterApp {
     }
 }
 
-impl eframe::App for MediaRaterApp {
+impl eframe::App for PolkaApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             if matches!(self.screen, Screen::Detail { .. }) {

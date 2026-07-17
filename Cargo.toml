@@ -1,10 +1,13 @@
 [package]
-name = "media-rater"
+name = "polka"
 version = "0.1.0"
 edition = "2021"
-description = "Минималистичное приложение для оценки фильмов и игр"
+description = "Polka — личная полка фильмов и игр с оценками"
 authors = ["hugar"]
 license = "MIT"
+readme = "README.md"
+keywords = ["movies", "games", "ratings", "egui"]
+categories = ["gui"]
 
 [dependencies]
 eframe = { version = "0.35", default-features = true, features = ["persistence"] }
