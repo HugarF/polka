@@ -5,27 +5,26 @@ use crate::storage::Paths;
 use crate::ui::theme::{self, Palette};
 
 const CARD_W: f32 = 152.0;
-const CARD_H: f32 = 248.0;
-const COVER_H: f32 = 200.0;
+const CARD_H: f32 = 246.0;
+const COVER_H: f32 = 202.0;
 
 pub fn preferred_size() -> Vec2 {
     Vec2::new(CARD_W, CARD_H)
 }
 
-/// Returns true if clicked.
 pub fn show(ui: &mut egui::Ui, entry: &Entry, paths: &Paths, ignore_zeros: bool) -> bool {
     let size = preferred_size();
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
 
-    // No hard border at rest — only soft surface + hover line
-    ui.painter().rect_filled(rect, 0.0, Palette::panel());
+    // No border — only slight lift on hover via fill
+    let fill = if response.hovered() {
+        Palette::surface()
+    } else {
+        Palette::panel()
+    };
+    ui.painter().rect_filled(rect, 0.0, fill);
+
     if response.hovered() {
-        ui.painter().rect_stroke(
-            rect,
-            0.0,
-            egui::Stroke::new(1.0, Palette::line_hi()),
-            egui::StrokeKind::Inside,
-        );
         ui.ctx()
             .set_cursor_icon(egui::CursorIcon::PointingHand);
     }
@@ -35,15 +34,6 @@ pub fn show(ui: &mut egui::Ui, entry: &Entry, paths: &Paths, ignore_zeros: bool)
         Pos2::new(rect.max.x, rect.min.y + COVER_H),
     );
     paint_cover(ui, cover_draw, entry, paths);
-
-    // Fade line under cover
-    ui.painter().line_segment(
-        [
-            Pos2::new(rect.min.x + 8.0, rect.min.y + COVER_H),
-            Pos2::new(rect.max.x - 8.0, rect.min.y + COVER_H),
-        ],
-        egui::Stroke::new(1.0, Palette::line()),
-    );
 
     let footer = Rect::from_min_max(
         Pos2::new(rect.min.x, rect.min.y + COVER_H),
@@ -57,7 +47,7 @@ pub fn show(ui: &mut egui::Ui, entry: &Entry, paths: &Paths, ignore_zeros: bool)
     let painter = ui.painter().with_clip_rect(footer.shrink(1.0));
     let score_galley = painter.layout_no_wrap(
         score_str,
-        FontId::proportional(13.0),
+        FontId::proportional(12.5),
         theme::score_color(score),
     );
     let score_pos = Pos2::new(
@@ -67,7 +57,7 @@ pub fn show(ui: &mut egui::Ui, entry: &Entry, paths: &Paths, ignore_zeros: bool)
     let title_max_w = (score_pos.x - footer.min.x - pad - 8.0).max(20.0);
     let title_galley = painter.layout(
         title.to_string(),
-        FontId::proportional(12.5),
+        FontId::proportional(12.0),
         Palette::text_dim(),
         title_max_w,
     );
@@ -114,8 +104,8 @@ fn paint_cover(ui: &mut egui::Ui, rect: Rect, entry: &Entry, paths: &Paths) {
         .unwrap_or_else(|| "·".into());
     let galley = ui.painter().layout_no_wrap(
         letter,
-        FontId::proportional(36.0),
-        Color32::from_rgb(0x3a, 0x3a, 0x3e),
+        FontId::proportional(32.0),
+        Color32::from_rgb(0x32, 0x32, 0x36),
     );
     let pos = rect.center() - galley.size() * 0.5;
     ui.painter().galley(pos, galley, Palette::muted_dim());
@@ -125,44 +115,37 @@ pub fn show_add_card(ui: &mut egui::Ui) -> bool {
     let size = preferred_size();
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
 
-    let stroke = if response.hovered() {
-        egui::Stroke::new(1.0, Palette::accent().gamma_multiply(0.5))
+    let fill = if response.hovered() {
+        Palette::surface()
     } else {
-        egui::Stroke::new(1.0, Palette::line())
+        Palette::surface_lo()
     };
-    // Dashed feel via transparent fill
-    ui.painter()
-        .rect_filled(rect, 0.0, Palette::surface_lo());
-    ui.painter()
-        .rect_stroke(rect, 0.0, stroke, egui::StrokeKind::Inside);
+    ui.painter().rect_filled(rect, 0.0, fill);
 
     let plus_color = if response.hovered() {
         Palette::accent()
     } else {
         Palette::muted_dim()
     };
-    let galley = ui.painter().layout_no_wrap(
-        "+".into(),
-        FontId::proportional(28.0),
-        plus_color,
-    );
-    let pos = rect.center() - galley.size() * 0.5 - Vec2::new(0.0, 8.0);
+    let galley = ui
+        .painter()
+        .layout_no_wrap("+".into(), FontId::proportional(26.0), plus_color);
+    let pos = rect.center() - galley.size() * 0.5 - Vec2::new(0.0, 10.0);
     ui.painter().galley(pos, galley.clone(), plus_color);
 
-    let label = ui.painter().layout_no_wrap(
-        "Добавить".into(),
-        FontId::proportional(12.0),
-        if response.hovered() {
-            Palette::muted()
-        } else {
-            Palette::muted_dim()
-        },
-    );
+    let label_c = if response.hovered() {
+        Palette::muted()
+    } else {
+        Palette::muted_dim()
+    };
+    let label = ui
+        .painter()
+        .layout_no_wrap("Добавить".into(), FontId::proportional(12.0), label_c);
     let lpos = Pos2::new(
         rect.center().x - label.size().x * 0.5,
         pos.y + galley.size().y + 10.0,
     );
-    ui.painter().galley(lpos, label, Palette::muted_dim());
+    ui.painter().galley(lpos, label, label_c);
 
     if response.hovered() {
         ui.ctx()

@@ -38,7 +38,7 @@ pub fn show_all(
             .show(ctx, |ui| {
                 egui::Frame::new()
                     .fill(Palette::panel())
-                    .stroke(egui::Stroke::new(1.0, Palette::line()))
+                    .stroke(egui::Stroke::NONE)
                     .corner_radius(0.0)
                     .inner_margin(egui::Margin::symmetric(14, 8))
                     .show(ui, |ui| {

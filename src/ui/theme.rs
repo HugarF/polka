@@ -183,11 +183,11 @@ pub fn apply(ctx: &egui::Context, t: ColorTheme) {
     visuals.widgets.open = flat(p.surface, p.text);
 
     visuals.selection.bg_fill = p.accent_soft;
-    visuals.selection.stroke = Stroke::new(1.0, p.accent.gamma_multiply(0.45));
+    visuals.selection.stroke = Stroke::NONE;
     visuals.hyperlink_color = p.accent;
     visuals.warn_fg_color = p.accent;
     visuals.error_fg_color = p.danger;
-    visuals.window_stroke = Stroke::new(1.0, p.line);
+    visuals.window_stroke = Stroke::NONE;
     visuals.window_corner_radius = CornerRadius::ZERO;
     visuals.menu_corner_radius = CornerRadius::ZERO;
     visuals.popup_shadow = egui::Shadow::NONE;

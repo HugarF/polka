@@ -258,14 +258,6 @@ fn cover_block(
     let size = egui::vec2(168.0, 252.0);
     let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
     ui.painter().rect_filled(rect, 0.0, Palette::placeholder());
-    if entry.cover.local_relpath.is_none() {
-        ui.painter().rect_stroke(
-            rect,
-            0.0,
-            egui::Stroke::new(1.0, Palette::line()),
-            egui::StrokeKind::Inside,
-        );
-    }
 
     if let Some(rel) = entry.cover.local_relpath.as_ref() {
         let abs = paths.cover_abs(rel);
