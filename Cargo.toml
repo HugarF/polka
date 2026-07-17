@@ -1,0 +1,26 @@
+[package]
+name = "media-rater"
+version = "0.1.0"
+edition = "2021"
+description = "Минималистичное приложение для оценки фильмов и игр"
+authors = ["hugar"]
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.35", default-features = true, features = ["persistence"] }
+egui = "0.35"
+egui_extras = { version = "0.35", features = ["image", "file"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rfd = "0.17"
+image = { version = "0.25", default-features = true, features = ["jpeg", "png", "webp"] }
+directories = "5"
+ureq = { version = "2", features = ["json"] }
+open = "5"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
