@@ -106,4 +106,4 @@ cargo build --release
 
 Rust · egui / eframe · локальный JSON
 
-Лицензия: см. `LICENSE` / поле в `Cargo.toml` (сейчас MIT — при желании смени на GPL).
+Лицензия: **GPL-3.0-or-later** (см. файл `LICENSE`).
